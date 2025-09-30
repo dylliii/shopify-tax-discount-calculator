@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shopify Tax Discount Calculator</title>
+  <style>
+    :root { --maxw: 760px; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      margin: 0; padding: 24px;
+      background: #f7f7fb; color: #111;
+    }
+    header { max-width: var(--maxw); margin: 0 auto 20px; }
+    h1 { font-size: 1.5rem; margin: 0 0 8px; }
+    p  { margin: 6px 0 0; color:#444; }
+    main {
+      max-width: var(--maxw); margin: 0 auto;
+      background: #fff; border: 1px solid #e6e6ef; border-radius: 12px; padding: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: block; font-weight: 600; margin-bottom: 4px; }
+    input[type="number"] {
+      width: 100%; padding: 12px; border: 1px solid #d9d9e6; border-radius: 10px;
+      font-size: 1rem; outline: none; background: #fafafe;
+    }
+    input[type="number"]:focus { border-color: #7a7aff; background:#fff; }
+    .card {
+      border: 1px dashed #dcdcf0; border-radius: 10px; padding: 16px; background: #fbfbff; margin-top: 16px;
+    }
+    .pill {
+      background:#0a7; color:#fff; border-radius: 999px; padding: 14px; font-weight:700; text-align:center;
+      font-size: 1.2rem;
+    }
+    button {
+      margin-top: 16px; padding: 12px 14px; border-radius: 10px; border: 1px solid #111; background:#111; color:#fff;
+      cursor:pointer; font-weight:600; font-size:1rem;
+    }
+    footer { max-width: var(--maxw); margin: 16px auto 0; color:#666; font-size:0.9rem; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    @media (max-width: 640px) {
+      .row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Shopify Tax Discount Calculator</h1>
+    <p class="muted">Enter Subtotal and Tax amount from Shopify. It will output the exact <strong>$ discount</strong> you need to apply so the final total equals the subtotal.</p>
+  </header>
+
+  <main>
+    <section class="row">
+      <div>
+        <label for="subtotal">Subtotal (A$)</label>
+        <input id="subtotal" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g., 134.85">
+      </div>
+      <div>
+        <label for="tax">Tax amount (A$)</label>
+        <input id="tax" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g., 13.49">
+      </div>
+    </section>
+
+    <button onclick="calc()">Calculate</button>
+
+    <section class="card" id="out" style="display:none;">
+      <div class="pill" id="pillAmt">A$0.00</div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Formula: <span class="mono">Discount = Subtotal × (Tax / Subtotal) / (1 + Tax/Subtotal)</span></p>
+  </footer>
+
+  <script>
+    function fmtMoney(n){ return "A$" + (isFinite(n) ? n.toFixed(2) : "0.00"); }
+    function calc(){
+      const sub = parseFloat(document.getElementById('subtotal').value);
+      const tax = parseFloat(document.getElementById('tax').value);
+      const out = document.getElementById('out');
+      if (isNaN(sub) || isNaN(tax) || sub <= 0 || tax < 0) { out.style.display='none'; return; }
+      const r = tax / sub;
+      const D = sub * r / (1 + r);
+      document.getElementById('pillAmt').textContent = fmtMoney(D);
+      out.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
